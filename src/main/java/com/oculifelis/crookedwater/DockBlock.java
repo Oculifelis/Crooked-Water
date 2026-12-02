@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.Comparator;
 import net.minecraft.core.*;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -149,13 +148,6 @@ final class DockBlock extends BaseEntityBlock {
         if (crossed && !post.occupied) post.pulseUntil = level.getGameTime() + 10;
         post.occupied = crossed;
         power(level, pos, state, level.getGameTime() < post.pulseUntil);
-        if (level.getGameTime() % 20 < 2) {
-            int points = (int) start.distanceTo(end) * 3;
-            for (int i = 1; i < points; i++) {
-                Vec3 at = left.lerp(right, i / (double) points);
-                level.sendParticles(ParticleTypes.WAX_ON, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-            }
-        }
         level.scheduleTick(pos, this, 2);
     }
 
