@@ -172,5 +172,13 @@ final class GulpPotBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
 
         @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup) { return saveWithoutMetadata(lookup); }
         @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
+
+        /** A new glaze changes the block tint, so the chunk has to be drawn again on the client. */
+        @Override public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket packet,
+                                           HolderLookup.Provider lookup) {
+            int before = glaze;
+            super.onDataPacket(net, packet, lookup);
+            if (level != null && glaze != before) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE);
+        }
     }
 }
