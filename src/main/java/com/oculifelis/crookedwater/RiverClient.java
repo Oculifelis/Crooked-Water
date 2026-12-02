@@ -10,7 +10,9 @@ import net.minecraft.client.animation.KeyframeAnimations;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.*;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.*;
 import net.minecraft.client.renderer.entity.*;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -139,6 +141,65 @@ final class RiverClient {
             return textures;
         }
 
+        @Override
+        public void render(RiverMob entity, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+            super.render(entity, yaw, partial, pose, buffers, light);
+            if (entity instanceof Hemstitch hunter) {
+                net.minecraft.world.phys.Vec3[] line = hunter.silk();
+                if (line != null) silk(entity, line, partial, pose, buffers, light);
+            }
+        }
+
+        /** The tripline: a fine pale thread with a little sag, two crossed ribbons so it reads from any side. */
+        private static void silk(RiverMob entity, net.minecraft.world.phys.Vec3[] line, float partial, PoseStack pose,
+                                 MultiBufferSource buffers, int light) {
+            net.minecraft.world.phys.Vec3 at = entity.getPosition(partial);
+            net.minecraft.world.phys.Vec3 a = line[0].subtract(at), b = line[1].subtract(at);
+            float bright = Math.max(LightTexture.block(light),
+                LightTexture.sky(light) - entity.level().getSkyDarken()) / 15F;
+            float shade = 0.3F + 0.7F * Mth.clamp(bright, 0, 1);
+            int r = (int) (236 * shade), g = (int) (234 * shade), bl = (int) (222 * shade);
+            int alpha = entity.poseStage() == 1 ? 255 : 210;
+            com.mojang.blaze3d.vertex.VertexConsumer out = buffers.getBuffer(RenderType.debugQuads());
+            org.joml.Matrix4f m = pose.last().pose();
+            int steps = 16;
+            float w = 0.035F;
+            for (int i = 0; i < steps; i++) {
+                float t0 = i / (float) steps, t1 = (i + 1) / (float) steps;
+                float x0 = (float) Mth.lerp(t0, a.x, b.x), z0 = (float) Mth.lerp(t0, a.z, b.z);
+                float x1 = (float) Mth.lerp(t1, a.x, b.x), z1 = (float) Mth.lerp(t1, a.z, b.z);
+                float y0 = (float) (a.y - 0.06 * Math.sin(Math.PI * t0)), y1 = (float) (a.y - 0.06 * Math.sin(Math.PI * t1));
+                float px = (float) -(b.z - a.z), pz = (float) (b.x - a.x);
+                float len = Mth.sqrt(px * px + pz * pz);
+                px *= w / len;
+                pz *= w / len;
+                // vertical ribbon, then flat ribbon, each drawn both ways round
+                quad(out, m, x0, y0 - w, z0, x1, y1 - w, z1, x1, y1 + w, z1, x0, y0 + w, z0, r, g, bl, alpha);
+                quad(out, m, x0 - px, y0, z0 - pz, x1 - px, y1, z1 - pz, x1 + px, y1, z1 + pz, x0 + px, y0, z0 + pz, r, g, bl, alpha);
+            }
+        }
+
+        private static void quad(com.mojang.blaze3d.vertex.VertexConsumer out, org.joml.Matrix4f m, float ax, float ay, float az,
+                                 float bx, float by, float bz, float cx, float cy, float cz, float dx, float dy, float dz,
+                                 int r, int g, int b, int alpha) {
+            out.addVertex(m, ax, ay, az).setColor(r, g, b, alpha);
+            out.addVertex(m, bx, by, bz).setColor(r, g, b, alpha);
+            out.addVertex(m, cx, cy, cz).setColor(r, g, b, alpha);
+            out.addVertex(m, dx, dy, dz).setColor(r, g, b, alpha);
+            out.addVertex(m, dx, dy, dz).setColor(r, g, b, alpha);
+            out.addVertex(m, cx, cy, cz).setColor(r, g, b, alpha);
+            out.addVertex(m, bx, by, bz).setColor(r, g, b, alpha);
+            out.addVertex(m, ax, ay, az).setColor(r, g, b, alpha);
+        }
+
+        @Override public boolean shouldRender(RiverMob entity, net.minecraft.client.renderer.culling.Frustum frustum,
+                                              double x, double y, double z) {
+            if (super.shouldRender(entity, frustum, x, y, z)) return true;
+            if (!(entity instanceof Hemstitch hunter) || hunter.silk() == null) return false;
+            net.minecraft.world.phys.Vec3[] line = hunter.silk();
+            return frustum.isVisible(new net.minecraft.world.phys.AABB(line[0], line[1]).inflate(0.2));
+        }
+
         @Override public ResourceLocation getTextureLocation(RiverMob entity) {
             return entity instanceof Punt punt && punt.shell() >= 0 ? HULLS.get(Boat.Type.byId(punt.shell())) : creature.texture;
         }
@@ -175,6 +236,7 @@ final class RiverClient {
                 if (entity.animKey < 0) {
                     entity.animAt = age - 1000;
                 } else {
+                    if (creature == Creature.KILNMOUTH && entity.animKey == 5) entity.cupTurns = (entity.cupTurns + 1) & 3;
                     entity.animPrev = entity.animKey;
                     entity.animPrevAt = entity.animAt;
                     entity.animAt = age;
@@ -198,7 +260,14 @@ final class RiverClient {
                     part("hot").visible = stage == 5;
                     part("throat").visible = stage != 5;
                     int cups = stage <= 3 ? stage : stage >= 6 ? stage - 5 : 0;
-                    for (int i = 0; i < 3; i++) part("cup" + i).visible = i < cups;
+                    // cups keep every quarter turn: the turn clip only adds the turn in progress, so no other clip
+                    // (or the blend back out of the turn) can wind them back
+                    float base = -90F * entity.cupTurns * DEG;
+                    for (int i = 0; i < 3; i++) {
+                        ModelPart cup = part("cup" + i);
+                        cup.visible = i < cups;
+                        cup.yRot = key == 5 ? cup.yRot + base : base;
+                    }
                 }
                 case LONGWAKE -> {
                     part("parcel").visible = ((Longwake) entity).hasParcel();

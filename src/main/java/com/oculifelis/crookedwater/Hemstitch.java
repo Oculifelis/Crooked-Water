@@ -3,6 +3,7 @@ package com.oculifelis.crookedwater;
 import net.minecraft.core.*;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.*;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
@@ -12,6 +13,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.*;
 
 final class Hemstitch extends RiverMob {
+    /** The silk line for the renderer: its anchor block, and 0 for no line or 1 + direction + 4 * reach. */
+    private static final EntityDataAccessor<BlockPos> LINE_FROM = SynchedEntityData.defineId(Hemstitch.class, EntityDataSerializers.BLOCK_POS);
+    private static final EntityDataAccessor<Integer> LINE = SynchedEntityData.defineId(Hemstitch.class, EntityDataSerializers.INT);
     private BlockPos anchor;
     private Direction across = Direction.EAST;
     private int reach = 4;
@@ -20,6 +24,28 @@ final class Hemstitch extends RiverMob {
     private int regrow;
 
     Hemstitch(EntityType<Hemstitch> type, Level level) { super(type, level); }
+
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(LINE_FROM, BlockPos.ZERO);
+        builder.define(LINE, 0);
+    }
+
+    /** The silk's two ends as the client knows them, or null while there is no silk. */
+    Vec3[] silk() {
+        int code = entityData.get(LINE);
+        if (code == 0) return null;
+        Direction dir = Direction.from2DDataValue((code - 1) & 3);
+        Vec3 from = Vec3.atBottomCenterOf(entityData.get(LINE_FROM)).add(0, 0.88, 0);
+        int span = (code - 1) >> 2;
+        return new Vec3[] {from, from.add(dir.getStepX() * span, 0, dir.getStepZ() * span)};
+    }
+
+    private void syncLine() {
+        if (anchor == null) return;
+        entityData.set(LINE_FROM, anchor);
+        entityData.set(LINE, sheared ? 0 : 1 + across.get2DDataValue() + 4 * reach);
+    }
 
     boolean blocksRoute() { return anchor != null && !sheared && poseStage() != 2; }
 
@@ -44,6 +70,7 @@ final class Hemstitch extends RiverMob {
             if (anchor == null) return;
         }
         if (regrow > 0 && --regrow == 0) sheared = false;
+        syncLine();
         Vec3 middle = start().lerp(end(), 0.5);
         steer(middle.add(0, -0.22, 0), 0.15);
         if (distanceToSqr(middle) > 1.8) return;

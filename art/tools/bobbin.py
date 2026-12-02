@@ -30,9 +30,9 @@ def build():
     r.cube("tail", (-0.5, -1, 3), (1, 2, 1), "scale")
     r.bone("fluke", "tail", (0, BY, 4))
     r.cube("fluke", (0, -3, 0), (0, 6, 4), "fin")
-    # the float: a stalk out of the fork of the fluke and a red bladder past the fin's end, above the water when the
-    # fish hangs tail-up. The stalk runs through the transparent fork notch and the bladder starts past the trailing
-    # edge, so neither crosses the tail or the opaque fin in any pose.
+    r.cube("fluke", (-0.5, -1, 0), (1, 2, 3), "scale")                # tail spine through the middle of the fin
+    # the float: the tail spine runs on through the fork of the fluke into a red stalk and a bladder past the fin's
+    # end, above the water when the fish hangs tail-up. Body, tail, spine, stalk and bladder form one line.
     r.bone("float", "fluke", (0, BY, 7))
     r.cube("float", (-0.5, -0.5, 0), (1, 1, 2), "stalk")
     r.cube("float", (-1, -1, 2), (2, 2, 2), "bladder", inflate=0.2)
@@ -97,7 +97,9 @@ def texel(t):
             u = t.x if t.fi == 4 else w - 1 - t.x
             if t.y == 0 and u == 0:
                 return None
-        lv = 3.6 + (1.0 if (t.x + t.y) % 2 == 0 else 0) + 0.3 * K.noise(P, 0.8, 13)
+        # rays along the fin, darker at the root so the fin grows out of the body
+        ray = (t.y if t.c.size[1] == 6 or t.c.size[1] == 2 else t.x) % 2
+        lv = 3.0 + 0.5 * ray + 0.3 * K.noise(P, 0.8, 13)
         return K.lv_col(lv, FIN, None)
     return (255, 0, 255)
 

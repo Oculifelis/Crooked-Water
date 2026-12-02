@@ -19,24 +19,25 @@ final class BobbinRig {
         PartDefinition p_root = root.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0F, 24F, 0F));
         PartDefinition p_body = p_root.addOrReplaceChild("body", CubeListBuilder.create()
             .texOffs(9, 0).addBox(-1.5F, -2F, -2F, 3F, 4F, 4F, new CubeDeformation(0F))
-            .texOffs(53, 0).addBox(-1F, 1.5F, -1.5F, 2F, 1F, 3F, new CubeDeformation(0F))
-            .texOffs(46, 0).addBox(0F, -4F, -1F, 0F, 2F, 3F, new CubeDeformation(0F)), PartPose.offset(0F, -3F, 0F));
+            .texOffs(0, 11).addBox(-1F, 1.5F, -1.5F, 2F, 1F, 3F, new CubeDeformation(0F))
+            .texOffs(55, 0).addBox(0F, -4F, -1F, 0F, 2F, 3F, new CubeDeformation(0F)), PartPose.offset(0F, -3F, 0F));
         PartDefinition p_head = p_body.addOrReplaceChild("head", CubeListBuilder.create()
             .texOffs(35, 0).addBox(-1.5F, -1.5F, -2F, 3F, 3F, 2F, new CubeDeformation(0F))
-            .texOffs(9, 11).addBox(-1F, -0.5F, -3F, 2F, 2F, 1F, new CubeDeformation(0F))
-            .texOffs(28, 11).addBox(-2F, -1F, -1.5F, 4F, 1F, 1F, new CubeDeformation(0F)), PartPose.offset(0F, 0F, -2F));
+            .texOffs(20, 11).addBox(-1F, -0.5F, -3F, 2F, 2F, 1F, new CubeDeformation(0F))
+            .texOffs(39, 11).addBox(-2F, -1F, -1.5F, 4F, 1F, 1F, new CubeDeformation(0F)), PartPose.offset(0F, 0F, -2F));
         PartDefinition p_tail = p_body.addOrReplaceChild("tail", CubeListBuilder.create()
             .texOffs(24, 0).addBox(-1F, -1.5F, 0F, 2F, 3F, 3F, new CubeDeformation(0F))
-            .texOffs(23, 11).addBox(-0.5F, -1F, 3F, 1F, 2F, 1F, new CubeDeformation(0F)), PartPose.offset(0F, 0F, 2F));
+            .texOffs(34, 11).addBox(-0.5F, -1F, 3F, 1F, 2F, 1F, new CubeDeformation(0F)), PartPose.offset(0F, 0F, 2F));
         PartDefinition p_fluke = p_tail.addOrReplaceChild("fluke", CubeListBuilder.create()
-            .texOffs(0, 0).addBox(0F, -3F, 0F, 0F, 6F, 4F, new CubeDeformation(0F)), PartPose.offset(0F, 0F, 2F));
+            .texOffs(0, 0).addBox(0F, -3F, 0F, 0F, 6F, 4F, new CubeDeformation(0F))
+            .texOffs(46, 0).addBox(-0.5F, -1F, 0F, 1F, 2F, 3F, new CubeDeformation(0F)), PartPose.offset(0F, 0F, 2F));
         PartDefinition p_float = p_fluke.addOrReplaceChild("float", CubeListBuilder.create()
-            .texOffs(16, 11).addBox(-0.5F, -0.5F, 0F, 1F, 1F, 2F, new CubeDeformation(0F))
-            .texOffs(0, 11).addBox(-1F, -1F, 2F, 2F, 2F, 2F, new CubeDeformation(0.2F)), PartPose.offset(0F, 0F, 3F));
+            .texOffs(27, 11).addBox(-0.5F, -0.5F, 0F, 1F, 1F, 2F, new CubeDeformation(0F))
+            .texOffs(11, 11).addBox(-1F, -1F, 2F, 2F, 2F, 2F, new CubeDeformation(0.2F)), PartPose.offset(0F, 0F, 3F));
         PartDefinition p_fin_l = p_body.addOrReplaceChild("fin_l", CubeListBuilder.create()
-            .texOffs(39, 11).addBox(-3F, 0F, 0F, 3F, 0F, 2F, new CubeDeformation(0F)), PartPose.offsetAndRotation(-1.5F, 1F, -1F, 0F, 0F, 0.5F));
+            .texOffs(50, 11).addBox(-3F, 0F, 0F, 3F, 0F, 2F, new CubeDeformation(0F)), PartPose.offsetAndRotation(-1.5F, 1F, -1F, 0F, 0F, 0.5F));
         PartDefinition p_fin_r = p_body.addOrReplaceChild("fin_r", CubeListBuilder.create()
-            .texOffs(50, 11).addBox(0F, 0F, 0F, 3F, 0F, 2F, new CubeDeformation(0F)), PartPose.offsetAndRotation(1.5F, 1F, -1F, 0F, 0F, -0.5F));
+            .texOffs(0, 16).addBox(0F, 0F, 0F, 3F, 0F, 2F, new CubeDeformation(0F)), PartPose.offsetAndRotation(1.5F, 1F, -1F, 0F, 0F, -0.5F));
         return LayerDefinition.create(mesh, 64, 32);
     }
 

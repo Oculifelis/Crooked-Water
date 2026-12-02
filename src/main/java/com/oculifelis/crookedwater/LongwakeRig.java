@@ -33,7 +33,7 @@ final class LongwakeRig {
             .texOffs(89, 57).addBox(-8F, 3F, -12F, 16F, 1F, 11F, new CubeDeformation(0F)), PartPose.offsetAndRotation(0F, 6.5F, 1F, 0.05F, 0F, 0F));
         PartDefinition p_parcel = p_jaw.addOrReplaceChild("parcel", CubeListBuilder.create()
             .texOffs(196, 72).addBox(-3F, -3F, -2F, 6F, 3F, 4F, new CubeDeformation(0F))
-            .texOffs(49, 83).addBox(-3.5F, -3.5F, -0.5F, 7F, 1F, 1F, new CubeDeformation(0F)), PartPose.offset(0F, -0.3998F, -7.99F));
+            .texOffs(49, 83).addBox(-3.5F, -3.5F, -0.5F, 7F, 1F, 1F, new CubeDeformation(0F)), PartPose.offset(0F, -0.0003F, -8.01F));
         PartDefinition p_gill_l = p_head.addOrReplaceChild("gill_l", CubeListBuilder.create()
             .texOffs(212, 57).addBox(0F, -4F, 0F, 0F, 8F, 3F, new CubeDeformation(0F))
             .texOffs(249, 57).addBox(-0.6F, -3.5F, 2F, 0F, 7F, 3F, new CubeDeformation(0F)), PartPose.offsetAndRotation(-8F, -1F, -1F, 0F, -0.32F, 0F));

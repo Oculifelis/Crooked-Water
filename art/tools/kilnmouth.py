@@ -3,6 +3,7 @@
 States (RiverMob pose stage): 0-3 idle with that many wet cups, 4 firing (throat swells), 5 final firing (hot red
 throat), 6-8 dawn quarter-turn of (stage - 5) cups. Cups cup0..cup2 sit on the shelf in front of the face.
 """
+import numpy as np
 import cwkit as K
 from cwkit import Clip, Rig
 
@@ -46,18 +47,19 @@ def build():
     # --- forelimbs: short upper arm, small precise paw
     for side, sx in (("l", -1), ("r", 1)):
         arm = "arm_" + side
-        r.seg(arm, "chest", (4 * sx, 19, -3), (4.5 * sx, 21.5, -5), 2, 2, "limb", xref=(1, 0, 0))
-        r.seg("fore_" + side, arm, (4.5 * sx, 21.5, -5), (4.5 * sx, 23, -7), 2, 2, "limb", xref=(1, 0, 0))
-        r.bone("paw_" + side, "fore_" + side, (4.5 * sx, 23, -7))
-        r.cube("paw_" + side, (-1.5, -0.5, -2.5), (3, 1, 3), "paw")
+        r.seg(arm, "chest", (4 * sx, 19, -3), (4.5 * sx, 21.5, -5), 2, 2, "limb", xref=(1, 0, 0), extra=0.5)
+        r.seg("fore_" + side, arm, (4.5 * sx, 21.5, -5), (4.5 * sx, 23, -7), 2, 2, "limb", xref=(1, 0, 0), extra=0.6)
+        r.bone("paw_" + side, "fore_" + side, (4.5 * sx, 23, -7), world_rot=np.eye(3))   # flat on the ground
+        r.cube("paw_" + side, (-1.5, 0, -2.5), (3, 1, 3), "paw")
         r.cube("paw_" + side, (-1.5, 0, -3.5), (3, 1, 1), "toe")
     # --- haunches folded flat against the flanks, big webbed hind feet
     for side, sx in (("l", -1), ("r", 1)):
         h = "haunch_" + side
         r.bone(h, "body", (5 * sx, 19.5, 4.5), rot=(0.35, 0, 0))
         r.cube(h, (-1.5 if sx < 0 else -1.5, -3, -4), (3, 5, 7), "hide")
-        r.bone("foot_" + side, h, (5.5 * sx, 23, 1.5))
+        r.bone("foot_" + side, h, (5.5 * sx, 23, 1.5), world_rot=np.eye(3))        # flat on the ground
         r.cube("foot_" + side, (-2, 0, -4), (4, 1, 5), "paw")
+        r.cube("foot_" + side, (-1.5, -1.5, -1), (3, 2, 3), "hide")       # ankle folded up under the haunch
         r.cube("foot_" + side, (-2.5, 0, -5.5), (5, 1, 2), "toe")
     # --- a short flat tail
     r.seg("tail", "body", (0, 20.5, 7.5), (0, 22.5, 12), 4, 2, "hide", xref=(1, 0, 0))

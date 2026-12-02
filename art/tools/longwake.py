@@ -35,7 +35,7 @@ def build():
     r.bone("jaw", "head", (0, 35.5, -19), rot=(0.05, 0, 0))
     r.cube("jaw", (-10, 0, -15), (20, 3, 15), "jaw")
     r.cube("jaw", (-8, 3, -12), (16, 1, 11), "jaw")
-    r.bone("parcel", "jaw", (0, 35.5, -27))
+    r.bone("parcel", "jaw", (0, 35.9, -27))       # sits on the jaw, no gap
     r.cube("parcel", (-3, -3, -2), (6, 3, 4), "parcel")
     r.cube("parcel", (-3.5, -3.5, -0.5), (7, 1, 1), "twine")
     # gill covers: two separate planes a side, swept back

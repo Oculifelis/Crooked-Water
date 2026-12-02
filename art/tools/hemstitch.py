@@ -1,7 +1,7 @@
 """Hemstitch: a flat leaf-armoured bank insect lying across a channel, two ivory forelegs standing like reeds.
 
 States (RiverMob pose stage): 0 idle, 1 windup (one second lift), 2 strike then three seconds belly-up.
-The silk tripline runs along the model's x axis at about y 20.5 (drawn by particles, not by the model).
+The silk tripline runs along the model's x axis at about y 20.5 (drawn by the renderer as a thread, not by the model).
 """
 import math
 

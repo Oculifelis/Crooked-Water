@@ -21,6 +21,8 @@ abstract class RiverMob extends PathfinderMob {
     int animPrev = -1;
     float animAt;
     float animPrevAt;
+    /** Client only: quarter turns the shelf cups have been given, so they stay turned after the turn clip. */
+    int cupTurns;
 
     RiverMob(EntityType<? extends RiverMob> type, Level level) {
         super(type, level);
