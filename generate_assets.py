@@ -91,12 +91,7 @@ def creature(name, palette, family):
     png(f"entity/{name}.png", 160, 480, texel)
 
 
-for name, palette in PALETTES.items():
-    creature(name, palette.split(), name)
-for wood, boards in WOODS.items():
-    palette = PALETTES["punt"].split()
-    palette[3:5] = boards
-    creature(f"punt_{wood}", palette, "punt")
+# Entity skins come from art/tools (build_all.py) and are painted to each model's UV layout; not written here.
 
 
 def icon(name, palette, rows):

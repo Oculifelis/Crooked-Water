@@ -65,18 +65,34 @@ def export(name, renders=True, check=True):
 
 
 def contact(all_shots, path, cols=4, cell=(420, 345)):
-    rows = sum((len(s) + cols - 1) // cols for _, s in all_shots)
-    W, H = cols * cell[0], rows * cell[1] + 30 * len(all_shots)
+    """Groups of shots in rows of cols cells; a group of wide shots (the lineup) gets one full-width row per shot."""
+    W = cols * cell[0]
+
+    def wide(shots):
+        return shots and shots[0][1].width > cell[0] * 1.5
+
+    def rows_h(shots):
+        if wide(shots):
+            return sum(int(img.height * W / img.width) for _, img in shots)
+        return ((len(shots) + cols - 1) // cols) * cell[1]
+
+    H = sum(rows_h(s) + 30 for _, s in all_shots)
     sheet = Image.new("RGBA", (W, H), (22, 24, 23, 255))
     y = 0
     for name, shots in all_shots:
         K.label(sheet, name.upper(), (10, y + 8))
         y += 30
+        if wide(shots):
+            for _, img in shots:
+                h = int(img.height * W / img.width)
+                sheet.paste(img.resize((W, h), Image.NEAREST), (0, y))
+                y += h
+            continue
         for i, (_, img) in enumerate(shots):
             im = img.copy()
             im.thumbnail(cell, Image.NEAREST)
             sheet.paste(im, ((i % cols) * cell[0], y + (i // cols) * cell[1]))
-        y += ((len(shots) + cols - 1) // cols) * cell[1]
+        y += rows_h(shots)
     sheet.save(path)
     return path
 

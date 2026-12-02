@@ -16,6 +16,12 @@ import net.minecraft.world.phys.*;
 abstract class RiverMob extends PathfinderMob {
     private static final EntityDataAccessor<Integer> POSE = SynchedEntityData.defineId(RiverMob.class, EntityDataSerializers.INT);
 
+    // client-side clip bookkeeping for the renderer; never saved or synced
+    int animKey = -1;
+    int animPrev = -1;
+    float animAt;
+    float animPrevAt;
+
     RiverMob(EntityType<? extends RiverMob> type, Level level) {
         super(type, level);
     }

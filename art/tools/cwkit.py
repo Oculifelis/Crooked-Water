@@ -446,10 +446,11 @@ def shot(items, yaw=-35, pitch=14, px=6, size=(560, 460), ground=None, water=Non
     draw(cv)
     img = cv.image()
     if water is not None:
-        wy, col = water
+        wy, col = water[:2]
+        half = water[2] if len(water) > 2 else 44
         wm = Model("water", 16, 16)
         wm.part("w", None, (0, 0, 0))
-        wm.cube("w", (-44, wy, -44), (88, 0, 88), "x")
+        wm.cube("w", (-half, wy, -half), (2 * half, 0, 2 * half), "x")
         wt = np.full((16, 16, 4), (255, 0, 255, 255), np.uint8)
         cv2 = br.Canvas(*size, background=(0, 0, 0, 0))
         draw(cv2, [(wm, wt, None, (0, 0, 0))])
