@@ -159,8 +159,11 @@ final class Punt extends RiverMob {
             travelRoute();
         } else if (wild && home != null && far != null && wait == 0) {
             if (tickCount % 30 == 0) startTrip(nearestStop().equals(home) ? far : home);
-        } else if (shell() < 0 && isInWater()) {
-            hover(blockPosition().getY() + 0.76);
+        } else if (isInWater()) {
+            // ride at the surface, shell or no shell: walk up to the top water block
+            BlockPos top = blockPosition();
+            for (int i = 0; i < 8 && water(level(), top.above()); i++) top = top.above();
+            hover(top.getY() + (shell() < 0 ? 0.76 : 0.72));
         }
         if (tickCount % 8 == 0 && isInWater() && destination != null) {
             particles(ParticleTypes.SPLASH, position().add(0, 0.15, 0), 4);

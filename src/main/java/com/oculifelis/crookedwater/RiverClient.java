@@ -90,6 +90,7 @@ final class RiverClient {
         event.registerEntityRenderer(CrookedWater.KILNMOUTH.get(), ctx -> new RiverRenderer(ctx, Creature.KILNMOUTH, 0.32F));
         event.registerEntityRenderer(CrookedWater.LONGWAKE.get(), ctx -> new RiverRenderer(ctx, Creature.LONGWAKE, 0.95F));
         event.registerBlockEntityRenderer(CrookedWater.POT.get(), PotDisplay::new);
+        event.registerBlockEntityRenderer(CrookedWater.POST.get(), DockSilk::new);
     }
 
     @SubscribeEvent
@@ -117,13 +118,50 @@ final class RiverClient {
             if (pot.contents.isEmpty()) return;
             Direction dir = pot.getBlockState().getValue(GulpPotBlock.FACING);
             pose.pushPose();
-            pose.translate(0.5 + dir.getStepX() * 0.38, 0.38, 0.5 + dir.getStepZ() * 0.38);
+            pose.translate(0.5 + dir.getStepX() * 0.32, 0.375, 0.5 + dir.getStepZ() * 0.32);
             pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-dir.toYRot() + 180));
-            pose.scale(0.43F, 0.43F, 0.43F);
+            pose.scale(0.36F, 0.36F, 0.36F);
             context.getItemRenderer().renderStatic(pot.contents, ItemDisplayContext.FIXED, light,
                 OverlayTexture.NO_OVERLAY, pose, buffers, pot.getLevel(), (int) pot.getBlockPos().asLong());
             pose.popPose();
         }
+    }
+
+    /** Silk span between two linked slip posts: the same pale thread as the Hemstitch line, tied off at each cleat. */
+    private static final class DockSilk implements BlockEntityRenderer<DockBlock.Post> {
+        private DockSilk(BlockEntityRendererProvider.Context context) {}
+
+        @Override
+        public void render(DockBlock.Post post, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+            if (post.partner == null || post.getLevel() == null) return;
+            net.minecraft.core.BlockPos here = post.getBlockPos();
+            float dx = post.partner.getX() - here.getX(), dz = post.partner.getZ() - here.getZ();
+            float len = Mth.sqrt(dx * dx + dz * dz);
+            if (len < 0.5F) return;
+            float ux = dx / len, uz = dz / len;
+            float ax = 0.5F + ux * 0.19F, az = 0.5F + uz * 0.19F;
+            float bx = 0.5F + dx - ux * 0.19F, bz = 0.5F + dz - uz * 0.19F;
+            float y = 10.5F / 16F, sag = 0.05F + 0.025F * len, w = 0.03F;
+            float bright = Math.max(LightTexture.block(light), LightTexture.sky(light) - post.getLevel().getSkyDarken()) / 15F;
+            float shade = 0.3F + 0.7F * Mth.clamp(bright, 0, 1);
+            int r = (int) (236 * shade), g = (int) (234 * shade), bl = (int) (222 * shade);
+            com.mojang.blaze3d.vertex.VertexConsumer out = buffers.getBuffer(RenderType.debugQuads());
+            org.joml.Matrix4f m = pose.last().pose();
+            float px = -uz * w, pz = ux * w;
+            int steps = 20;
+            for (int i = 0; i < steps; i++) {
+                float t0 = i / (float) steps, t1 = (i + 1) / (float) steps;
+                float x0 = Mth.lerp(t0, ax, bx), z0 = Mth.lerp(t0, az, bz), x1 = Mth.lerp(t1, ax, bx), z1 = Mth.lerp(t1, az, bz);
+                float y0 = y - sag * Mth.sin(Mth.PI * t0), y1 = y - sag * Mth.sin(Mth.PI * t1);
+                RiverRenderer.quad(out, m, x0, y0 - w, z0, x1, y1 - w, z1, x1, y1 + w, z1, x0, y0 + w, z0, r, g, bl, 255);
+                RiverRenderer.quad(out, m, x0 - px, y0, z0 - pz, x1 - px, y1, z1 - pz, x1 + px, y1, z1 + pz, x0 + px, y0, z0 + pz,
+                    r, g, bl, 255);
+            }
+        }
+
+        @Override public boolean shouldRenderOffScreen(DockBlock.Post post) { return post.partner != null; }
+
+        @Override public int getViewDistance() { return 96; }
     }
 
     private static final class RiverRenderer extends MobRenderer<RiverMob, RiverModel> {

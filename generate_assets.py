@@ -94,72 +94,10 @@ def creature(name, palette, family):
 # Entity skins come from art/tools (build_all.py) and are painted to each model's UV layout; not written here.
 
 
-def icon(name, palette, rows):
-    png(f"item/{name}.png", 16, 16, lambda x, y:
-        (0, 0, 0, 0) if rows[y][x] == "." else color(palette[int(rows[y][x])]))
-
-
-icon("silk_span", ["244847", "81aba0", "bfdfbf", "f2f5d4"], (
-    "................", "...........00...", "..........0130..", "..000....0120...",
-    ".01210..0120....", ".0232101220.....", "..01122210......", ".....022210.....",
-    ".....0123210....", "....01210010....", "...01320........", "..01320.........",
-    ".01320..........", "..010...........", "...0............", "................",
-))
-icon("soft_cup", ["434341", "746f64", "a59c89", "beb8a4"], (
-    "................", "................", "................", ".....00000......",
-    "....0333330.....", "...031111230....", "...031001230....", "...032223230....",
-    "...02222320.....", "....0222110.....", "....0222110.....", ".....01210......",
-    "......000.......", "................", "................", "................",
-))
-icon("waterlogged_parcel", ["34382d", "754c36", "ac8154", "d7c38a", "7c9f94"], (
-    "................", "................", "......00........", ".....034000.....",
-    "....02322110....", "...0232222110...", "..023222223110..", "..023222231210..",
-    "..023222231110..", "..023333333110..", "..012222231110..", "..012222231110..",
-    "...0441121110...", "....00000000....", "................", "................",
-))
-
-for name, tint in {"dock_wood": "78583e", "dock_brass": "b59254", "pot_glaze": "ada99f",
-                   "pot_mouth": "432d29", "pot_tooth": "f6deae"}.items():
-    png(f"block/{name}.png", 16, 16, lambda x, y: color(tint,
-        (-17 if x % 5 == 0 else 4 if x % 5 == 1 else 0) + (6 if (x * 5 + y * 7) % 14 < 4 else -3)))
-
-faces = ("down", "up", "north", "south", "west", "east")
-
-
-def element(start, stop, material, tinted=False):
-    face = {"texture": "#" + material}
-    if tinted:
-        face["tintindex"] = 0
-    return {"from": start, "to": stop, "faces": {direction: face for direction in faces}}
-
+# Item icons and block textures are drawn by art/tools/blocks.py; they are not written here.
 
 for name in ("slip_post", "gulp_pot", "wake_vane"):
-    if name == "gulp_pot":
-        textures = {key: f"{MOD}:block/pot_{key}" for key in ("glaze", "mouth", "tooth")}
-        textures["particle"] = "#glaze"
-        pieces = [
-            element([3, 0, 3], [13, 3, 13], "glaze", True),
-            element([2, 3, 2], [14, 9, 14], "glaze", True),
-            element([4, 9, 4], [12, 11, 12], "glaze", True),
-            element([4, 3, 0], [12, 8, 2], "mouth"),
-            element([3, 2, 0], [13, 3, 2], "glaze", True),
-            element([3, 8, 0], [13, 9, 2], "glaze", True),
-            element([4, 6, 0], [6, 8, 1], "tooth"),
-            element([10, 3, 0], [12, 5, 1], "tooth"),
-        ]
-    else:
-        textures = {key: f"{MOD}:block/dock_{key}" for key in ("wood", "brass")}
-        textures["particle"] = "#wood"
-        pieces = [element([5, 0, 5], [11, 14, 11], "wood"),
-                  element([4, 0, 4], [12, 3, 12], "wood")]
-        if name == "slip_post":
-            pieces += [element([3, 11, 4], [13, 14, 12], "brass"), element([5, 14, 5], [11, 16, 11], "wood")]
-        else:
-            pieces += [element([7, 14, 3], [9, 16, 14], "brass"), element([5, 13, 0], [11, 15, 4], "brass")]
-    save(f"assets/{MOD}/models/block/{name}.json", {"parent": "minecraft:block/block", "textures": textures, "elements": pieces,
-        "display": {"gui": {"rotation": [30, 225, 0], "scale": [0.8, 0.8, 0.8]},
-                    "ground": {"translation": [0, 3, 0], "scale": [0.45, 0.45, 0.45]},
-                    "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.65, 0.65, 0.65]}}})
+    # the block models themselves come from art/tools/blocks.py
     save(f"assets/{MOD}/models/item/{name}.json", {"parent": f"{MOD}:block/{name}"})
     save(f"assets/{MOD}/blockstates/{name}.json", {"variants": {
         f"facing={direction}": {"model": f"{MOD}:block/{name}", **({"y": angle} if angle else {})}

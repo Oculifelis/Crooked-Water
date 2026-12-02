@@ -202,5 +202,21 @@ final class DockBlock extends BaseEntityBlock {
             occupied = tag.getBoolean("Occupied");
             pulseUntil = tag.getLong("PulseUntil");
         }
+
+        /** The client draws the silk, so it needs to know the partner post. */
+        @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup) {
+            CompoundTag tag = super.getUpdateTag(lookup);
+            if (partner != null) tag.putLong("Partner", partner.asLong());
+            return tag;
+        }
+
+        @Override public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+            return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+        }
+
+        @Override public void setChanged() {
+            super.setChanged();
+            if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
     }
 }

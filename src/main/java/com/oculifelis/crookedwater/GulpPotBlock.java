@@ -27,7 +27,7 @@ final class GulpPotBlock extends BaseEntityBlock implements SimpleWaterloggedBlo
     static final MapCodec<GulpPotBlock> CODEC = simpleCodec(GulpPotBlock::new);
     static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    private static final VoxelShape POT_SHAPE = Block.box(2, 0, 2, 14, 11, 14);
+    private static final VoxelShape POT_SHAPE = Block.box(2, 0, 2, 14, 13, 14);
 
     GulpPotBlock(Properties properties) {
         super(properties);
