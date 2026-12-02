@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:river",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp"
+  ],
+  "spawners": {
+    "type": "crooked_water:longwake",
+    "weight": 5,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "crooked_water:block/gulp_pot"
+    },
+    "facing=east": {
+      "model": "crooked_water:block/gulp_pot",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "crooked_water:block/gulp_pot",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "crooked_water:block/gulp_pot",
+      "y": 270
+    }
+  }
+}

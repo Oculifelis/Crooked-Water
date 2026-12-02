@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "minecraft:river"
+  ],
+  "spawners": {
+    "type": "crooked_water:kilnmouth",
+    "weight": 10,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

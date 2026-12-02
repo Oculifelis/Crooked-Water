@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "crooked_water:item/waterlogged_parcel"
+  }
+}

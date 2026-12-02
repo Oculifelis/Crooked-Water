@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "crooked_water:block/slip_post"
+    },
+    "facing=east": {
+      "model": "crooked_water:block/slip_post",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "crooked_water:block/slip_post",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "crooked_water:block/slip_post",
+      "y": 270
+    }
+  }
+}

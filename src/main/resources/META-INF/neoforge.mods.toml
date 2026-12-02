@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="crooked_water"
+version="${version}"
+displayName="Crooked Water"
+authors="Oculifelis"
+description="Five odd creatures and the river they share."
+
+[[dependencies.crooked_water]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.263,21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.crooked_water]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
