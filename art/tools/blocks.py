@@ -305,79 +305,55 @@ def soft_cup():
     return out
 
 
+def _step(rmp, n, i):
+    """Colour at anchor step i of a ramp built from n anchors (i=-1 is the lightest)."""
+    return _pick(rmp, 1.0 if i < 0 else i / (n - 1))
+
+
 def waterlogged_parcel():
-    """Wrapped parcel with a twine cross, the lower half soaked dark and cool, one drip under it."""
-    grain = lum(vanilla("item/leather"))
-    gm = grain[grain > 0]
-    g = np.where(grain > 0, (grain - (gm.mean() if gm.size else 0)) / max(gm.std() if gm.size else 1, 1e-6) * 0.05, 0)
+    """Front-on tan parcel filling the slot: lid flap, bold twine cross and bow, soaked lower edge."""
     out = np.zeros((16, 16, 4), np.float32)
 
-    def put(x, y, col):
-        out[y, x, :3] = col
-        out[y, x, 3] = 255
+    def put(x, y, c, a=255):
+        if 0 <= x < 16 and 0 <= y < 16:
+            out[y, x, :3] = c
+            out[y, x, 3] = a
 
-    # box in a slight top-down view: top face rows 3-6, front face rows 6-13, x 2..13
-    for y in range(3, 14):
-        for x in range(2, 14):
-            top = y < 6
-            if top:
-                # top face narrows: a parallelogram leaning right
-                if x < 2 + (5 - y) or x > 13 - (y - 3) * 0:
-                    pass
-                t = 0.80 - (y - 3) * 0.03
-            else:
-                t = 0.62 - (y - 6) * 0.025
-            wet = max(0.0, (y - 8) / 6.0)               # soaked from row 9 down
-            t = t - wet * 0.30 + g[y, x]
-            t -= 0.06 if x >= 12 else 0
-            t += 0.05 if x <= 3 else 0
-            col = PARCEL[int(np.clip(round(t * (len(PARCEL) - 1)), 0, len(PARCEL) - 1))]
-            if wet > 0:                                  # cool slate tinge where it is soaked
-                s = SLATE[int(np.clip(round(t * (len(SLATE) - 1)), 0, len(SLATE) - 1))]
-                col = col * (1 - 0.45 * wet) + s * (0.45 * wet)
+    pc = lambda i: _step(PARCEL, 7, i)
+    tw = lambda i: _step(TWINE, 6, i)
+    g = _grain("item/leather", 0.045)
+    paper = _grain("item/paper", 0.04)
+    x0, x1, y0, y1 = 1, 14, 4, 14
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            t = 0.70 - (y - y0) * 0.02 - (x - x0) * 0.012 + g[y, x] + paper[y, x]
+            if y <= 5:
+                t += 0.12                                      # folded lid flap catches light
+            wet = max(0.0, (y - 9) / 6)
+            col = _pick(PARCEL, t - wet * 0.22)
+            if wet > 0:                                        # cool slate tinge where it is soaked
+                col = col * (1 - 0.45 * wet) + _pick(SLATE, t) * (0.45 * wet)
             put(x, y, col)
-    # carve the top face to a slanted lid: trim the far corners
-    for x, y in ((2, 3), (3, 3), (13, 3), (2, 4)):
-        out[y, x, 3] = 0
-    # lid edge (where top meets front) catches light
-    for x in range(3, 13):
-        put(x, 6, PARCEL[5])
-    put(2, 6, PARCEL[4])
-    put(13, 6, PARCEL[3])
-    # outline, two-tone: lit side lighter, shadow side darkest
-    alpha = out[..., 3] > 0
-    edge = np.zeros_like(alpha)
-    for y in range(16):
-        for x in range(16):
-            if alpha[y, x]:
-                n = [(y + dy, x + dx) for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-                if any(not (0 <= a < 16 and 0 <= b < 16) or not alpha[a, b] for a, b in n):
-                    edge[y, x] = True
-    for y, x in zip(*np.nonzero(edge)):
-        shadow = x >= 12 or y >= 12
-        col = SLATE[1] if shadow and y >= 9 else PARCEL[0] if shadow else PARCEL[2]
-        put(x, y, col)
-    # twine: one band round the front (column 7-8) and one across (row 9), knot on top
-    for y in range(4, 14):
-        c = TWINE[4] if y < 9 else TWINE[3] if y < 11 else TWINE[2]
-        put(7, y, c)
-        put(8, y, TWINE[2] if y < 9 else TWINE[1])
-    for x in range(2, 14):
-        c = TWINE[4] if x < 7 else TWINE[3]
-        if x >= 12:
-            c = TWINE[1]
-        put(x, 9, c)
-        put(x, 10, TWINE[1] if x not in (7, 8) else TWINE[2])
-    put(7, 4, TWINE[5])
-    put(7, 9, TWINE[5])
-    put(8, 9, TWINE[3])
-    # bow loops on the lid
-    for x, y, c in ((6, 3, TWINE[4]), (9, 3, TWINE[3]), (5, 2, TWINE[3]), (10, 2, TWINE[2]), (6, 2, TWINE[5]), (9, 2, TWINE[4])):
-        put(x, y, c)
-    # water drip under the soaked corner
-    put(4, 14, SLATE[3])
-    put(4, 15, SLATE[4])
-    out[15, 4, 3] = 200
+    for x in range(x0, x1 + 1):                                 # flap edge shadow
+        put(x, 6, _pick(PARCEL, 0.42 - (x - x0) * 0.01))
+    for x in (x0, x1):                                          # trim corners
+        put(x, y0, pc(0), 0)
+    _edge2(out, out[..., 3] > 0, lambda x, y: PARCEL, 2 / 6, 0.0)
+    # twine cross, 2 wide vertical, 1 wide horizontal
+    for y in range(y0, y1 + 1):
+        put(7, y, tw(4) if y < 9 else tw(3))
+        put(8, y, tw(2) if y < 9 else tw(1))
+    for x in range(x0, x1 + 1):
+        put(x, 10, tw(4) if x < 7 else tw(2))
+    put(7, 10, tw(5)); put(8, 10, tw(3))
+    put(7, y1, tw(1)); put(8, y1, tw(0))
+    # bow on top: two filled loops either side of a knot, mirrored
+    left = ((4, 1, 4), (5, 1, 4), (3, 2, 3), (4, 2, 1), (5, 2, 3), (6, 2, 3), (4, 3, 3), (5, 3, 3), (6, 3, 2))
+    for x, y, i in left:
+        put(x, y, tw(i))
+        put(15 - x, y, tw(max(i - 1, 0)))
+    for x, y, i in ((7, 2, 4), (8, 2, 2), (7, 3, 5), (8, 3, 3)):
+        put(x, y, tw(i))
     return out
 
 
