@@ -199,20 +199,90 @@ def pot_tooth():
 
 
 # ------------------------------------------------------------------ item icons
+IVORY_SPOOL = ramp("#3e3a3a", "#6e6a62", "#a29c8c", "#c8c2ae", "#e2dcc8", "#f6f2e2")   # silk with a warm-grey edge
+
+
+def _pick(rmp, t):
+    return rmp[int(np.clip(round(t * (len(rmp) - 1)), 0, len(rmp) - 1))]
+
+
+def _grain(path, k):
+    g = lum(vanilla(path))
+    return (g - g.mean()) / max(g.std(), 1e-6) * k
+
+
+def _soften(t, m, k, passes):
+    """Low-opacity blend of a tone field with its masked 3x3 mean, for soft gradients without hard steps."""
+    t = t.copy()
+    for _ in range(passes):
+        s = np.zeros_like(t)
+        n = np.zeros_like(t)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                s += np.roll(np.roll(t * m, dy, 0), dx, 1)
+                n += np.roll(np.roll(m.astype(float), dy, 0), dx, 1)
+        avg = np.where(n > 0, s / np.maximum(n, 1), t)
+        t = np.where(m, t * (1 - k) + avg * k, t)
+    return t
+
+
+def _rows(rows):
+    m = np.zeros((16, 16), bool)
+    for y, (l, r) in rows.items():
+        m[y, l:r + 1] = True
+    return m
+
+
+def _edge2(out, m, rmp_of, lit, dark):
+    """Two-tone outline on the mask edge: lit tone top and left, darkest bottom and right."""
+    for y, x in zip(*np.nonzero(m)):
+        def gone(dy, dx):
+            a, b = y + dy, x + dx
+            return not (0 <= a < 16 and 0 <= b < 16) or not m[a, b]
+        if gone(1, 0) or gone(0, 1):
+            out[y, x, :3] = _pick(rmp_of(x, y), dark)
+        elif gone(-1, 0) or gone(0, -1):
+            out[y, x, :3] = _pick(rmp_of(x, y), lit)
+
+
 def silk_span():
-    """Vanilla lead coil gradient-mapped to ivory silk; the clasp becomes the brass dock clip."""
-    lead = vanilla("item/lead")
-    out = gmap(lead, IVORY, 0.0, 1.0)
-    rope = (lead[..., 3] > 0) & ((lead[..., 0] - lead[..., 2]) > 30)
-    clasp = (lead[..., 3] > 0) & ~rope
-    L = lum(lead)
-    # the rope: ivory, lifted so even its darkest is a soft grey-green
-    lo, hi = L[rope].min(), L[rope].max()
-    t = (L - lo) / max(hi - lo, 1) * 0.86 + 0.12
-    out[rope, :3] = IVORY[np.clip(np.round(t[rope] * (len(IVORY) - 1)), 0, len(IVORY) - 1).astype(int)]
-    lo, hi = L[clasp].min(), L[clasp].max()
-    t = (L - lo) / max(hi - lo, 1) * 0.75 + 0.15
-    out[clasp, :3] = BRASS[np.clip(np.round(t[clasp] * (len(BRASS) - 1)), 0, len(BRASS) - 1).astype(int)]
+    """Ivory silk wound on a spool with bevelled brass flanges and an oak core, the loose end trailing off."""
+    out = np.zeros((16, 16, 4), np.float32)
+    Yg, Xg = np.mgrid[0:16, 0:16].astype(float)
+
+    def put(x, y, c):
+        if 0 <= x < 16 and 0 <= y < 16:
+            out[y, x, :3] = c
+            out[y, x, 3] = 255
+
+    def paint(m, t, rmp):
+        for y, x in zip(*np.nonzero(m)):
+            put(x, y, _pick(rmp, t[y, x]))
+
+    body = _rows({y: (4, 11) for y in range(4, 12)})
+    u = (Xg - 4) / 7
+    cyl = np.where(u < 0.3, 1 - (0.3 - u) * 1.1, 1 - (u - 0.3) * 1.05)
+    t = 0.18 + cyl * 0.66 - (Yg - 4) * 0.012 + _grain("block/white_wool", 0.018)
+    t += np.where((Yg % 2) == 0, 0.09, -0.09)                       # winding bands
+    t -= np.where(Yg == 4, 0.16, 0) + np.where(Yg == 5, 0.06, 0)    # shade cast by the top flange
+    t -= np.where(Yg == 11, 0.06, 0)
+    paint(body, _soften(t, body, 0.12, 1), IVORY_SPOOL)
+    fl = _rows({2: (3, 12), 3: (3, 12), 12: (3, 12), 13: (3, 12)})
+    uf = (Xg - 3) / 9
+    cf = np.where(uf < 0.3, 1 - (0.3 - uf) * 1.0, 1 - (uf - 0.3) * 1.1)
+    tb = np.select([Yg == 2, Yg == 3, Yg == 12, Yg == 13],
+                   [0.52 + cf * 0.36, 0.30 + cf * 0.40, 0.36 + cf * 0.42, 0.10 + cf * 0.26], 0)
+    paint(fl, _soften(tb, fl, 0.3, 1), BRASS)
+    _edge2(out, body | fl, lambda x, y: BRASS if y in (2, 3, 12, 13) else IVORY_SPOOL, 0.55, 0.0)
+    for y in range(4, 12):
+        put(4, y, _pick(IVORY_SPOOL, 0.52 + (0.08 if y % 2 == 0 else -0.06)))   # lit edge keeps the bands
+    put(3, 2, _pick(BRASS, 0.62)); put(3, 3, _pick(BRASS, 0.42))                 # lit bevel on the left ends
+    put(3, 12, _pick(BRASS, 0.5)); put(3, 13, _pick(BRASS, 0.2))
+    put(4, 2, _pick(BRASS, 1.0)); put(4, 12, _pick(BRASS, 0.9))                  # one glint per flange
+    put(7, 2, _pick(OAK, 0.30)); put(8, 2, _pick(OAK, 0.16))                     # oak core hole
+    put(5, 6, _pick(IVORY_SPOOL, 1.0)); put(5, 8, _pick(IVORY_SPOOL, 0.97))      # silk sheen
+    for x, y, tt in ((12, 9, 0.70), (13, 10, 0.78), (13, 11, 0.64), (14, 12, 0.70), (14, 13, 0.56), (15, 14, 0.46)):
+        put(x, y, _pick(IVORY_SPOOL, tt))                                        # the loose end
     return out
 
 
