@@ -80,7 +80,8 @@ public class RiverGameTests {
         test.assertTrue(punt.call(player, test.absolutePos(end)), "Second slip failed to link");
         Vec3 landing = Vec3.atCenterOf(test.absolutePos(end));
         test.startSequence().thenWaitUntil(() -> {
-            test.assertTrue(punt.distanceToSqr(landing) < 2.7 && !punt.isInWater(), "Punt did not reach the far bank");
+            test.assertTrue(punt.distanceToSqr(landing) < 2.7 && !punt.saveWithoutId(new CompoundTag()).contains("Destination"),
+                "Punt did not reach the far bank");
             player.setPos(punt.position().add(0, 0, 1));
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CLAY_BALL));
             punt.mobInteract(player, InteractionHand.MAIN_HAND);
