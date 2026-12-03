@@ -120,9 +120,26 @@ final class Longwake extends RiverMob {
         } else hover(surface.getY() + 0.68);
     }
 
+    // A boat rowed by a player moves through client packets: on the server its motion reads zero and its old
+    // position may already match, so the position is also compared against a sample taken a few ticks earlier.
+    private static final Map<Entity, Trail> TRAILS = new WeakHashMap<>();
+
+    private record Trail(Vec3 position, long time, boolean moved) {}
+
     static boolean moving(Entity e) {
-        return e.getDeltaMovement().horizontalDistanceSqr() > 0.0025
-            || Math.pow(e.getX() - e.xo, 2) + Math.pow(e.getZ() - e.zo, 2) > 0.0025;
+        if (e.getDeltaMovement().horizontalDistanceSqr() > 0.0025
+            || Math.pow(e.getX() - e.xo, 2) + Math.pow(e.getZ() - e.zo, 2) > 0.0025) return true;
+        if (e.level().isClientSide) return false;
+        long now = e.level().getGameTime();
+        Trail trail = TRAILS.get(e);
+        if (trail == null || now - trail.time() > 40 || now < trail.time()) {
+            TRAILS.put(e, new Trail(e.position(), now, false));
+            return false;
+        }
+        if (now - trail.time() < 4) return trail.moved();
+        boolean moved = e.position().subtract(trail.position()).horizontalDistanceSqr() > 0.0025 * (now - trail.time());
+        TRAILS.put(e, new Trail(e.position(), now, moved));
+        return moved;
     }
 
     private void spit(Vec3 toward, Recovery recovery) {
