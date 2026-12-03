@@ -10,14 +10,14 @@ A river and swamp creature mod by Oculifelis for Minecraft 1.21.1, NeoForge 21.1
 | Hemstitch | Look for ivory forelegs and silk across a narrow stretch of water. | Cast across the line to provoke its strike. Approach during the three-second recovery with shears to collect silk. |
 | Bobbin | Look for a school of red floats. | Cast close to the school. Follow the real line and reel when the thief rolls belly-up. A school diving together signals a nearby Hemstitch windup. |
 | Kilnmouth | Look for an orange amphibian working by the bank. | Offer or drop clay nearby. Put a lit campfire within three blocks of its working spot to get gulp pots. |
-| Longwake | Watch the fins during extended rain, after about a minute. | Row toward a bank and let the fish follow your wake. A parcel peeks out from between its baleen. Each 128-block river area yields one parcel. |
+| Longwake | Watch the fins during extended rain, after about a minute. | Row toward a bank and the fish follows the boat's wake. A parcel peeks out from between its baleen. Each 128-block river area yields one parcel. |
 
 ## Building a dock
 
 1. Craft two **slip posts** with a copper ingot over a cross of sticks. Put one on each bank, with open, dry ground beside each post. A ferry route can span up to 32 blocks between posts.
 2. Offer a bare Punt any vanilla boat or bamboo raft near the first post. Right-click the far post with a fishing rod to link it. Use the rod on either post to call the Punt, then pay it in clay when it arrives.
 3. For a redstone detector, use a **silk span** on two level posts in a straight line, two to six blocks apart. The second post emits a half-second pulse when a boat enters the span. Shear the second post to recover the silk.
-4. Place a **gulp pot** with its mouth toward the water. It holds one item, which you can take by hand or extract with a hopper. Use dye to glaze it. Sneak-use a sample item to set its filter. Sneak-use with empty hands to clear it.
+4. Place a **gulp pot** with its mouth toward the water. It holds one item, taken out by hand or by a hopper. Use dye to glaze it. Sneak-use a sample item to set its filter. Sneak-use with empty hands to clear it.
 5. Open a **waterlogged parcel** to get a **wake vane** and iron nuggets. Set the vane by the dock. It points in the direction of the most recent passing boat or swimmer.
 
 ## Trying the demo crossing
