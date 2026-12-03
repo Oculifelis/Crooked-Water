@@ -79,8 +79,11 @@ final class Longwake extends RiverMob {
         if (follow > 0 && wake != null) {
             follow--;
             Vec3 direction = wake.subtract(position()).multiply(1, 0, 1);
-            BlockPos ahead = BlockPos.containing(position().add(direction.normalize().scale(1.7)));
-            boolean shoal = !water(level(), ahead) && !water(level(), ahead.below());
+            Vec3 heading = direction.normalize();
+            BlockPos ahead = BlockPos.containing(position().add(heading.scale(1.7)));
+            BlockPos landing = BlockPos.containing(wake.add(heading.scale(2.0)));
+            boolean shoal = !water(level(), ahead) && !water(level(), ahead.below())
+                || !water(level(), landing) && !water(level(), landing.below());
             if (shoal && direction.lengthSqr() < 20 && sneeze == 0 && (parcel || debris > 0)) {
                 spit(wake, recovery);
                 follow = 0;
