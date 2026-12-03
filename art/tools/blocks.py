@@ -287,22 +287,10 @@ def silk_span():
 
 
 def soft_cup():
-    """Vanilla flower pot icon in wet grey clay, rim pinched low on the left, a wet glint on the right shoulder."""
-    pot = vanilla("item/flower_pot")
-    out = gmap(pot, CLAY, 0.05, 0.92)
-    # lopsided rim: drop the left end of the rim by one pixel
-    a = out.copy()
-    for x in (3, 4):
-        col = a[:, x].copy()
-        a[1:, x] = col[:-1]
-        a[0, x] = 0
-    # keep the outline shut where the rim dropped
-    out = a
-    out[3, 4, :3] = CLAY[3]
-    # wet glint
-    out[5, 11, :3] = CLAY[-1]
-    out[6, 11, :3] = CLAY[12]
-    return out
+    """Wet unfired clay cup: the raw clay cup from ARprod's Delight by ARprod (MIT License), recoloured to the
+    wet grey clay of Kilnmouth's cups. Donor file: donors/arproddelight_raw_clay_cup.png."""
+    im = Image.open(os.path.join(HERE, "donors", "arproddelight_raw_clay_cup.png")).convert("RGBA")
+    return gmap(np.asarray(im, np.float32)[:16, :16].copy(), CLAY, 0.0, 1.0)
 
 
 def _step(rmp, n, i):

@@ -40,3 +40,7 @@ Run Gradle with Java 21. The build produces `build/libs/crooked-water-1.21.1-1.0
 ```
 
 Run the commands without `--offline` when Gradle needs to populate its cache. The second command runs the NeoForge GameTest server without a game client. The source asset generators are `generate_assets.py` and `generate_crossing.py`.
+
+## Credits
+
+The Soft Cup item texture is based on the raw clay cup texture from ARprod's Delight by ARprod, used under the MIT License. The licence text is in `THIRD-PARTY-NOTICES.md`.
