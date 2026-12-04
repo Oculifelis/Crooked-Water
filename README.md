@@ -32,7 +32,7 @@ All five creatures have spawn eggs. For a separate Longwake encounter, summon on
 
 ## Building and testing
 
-Run Gradle with Java 21. The build produces `build/libs/crooked_water-1.21.1-1.1.0.jar`.
+Run Gradle with Java 21. The build produces `build/libs/crooked_water-1.21.1-1.1.1.jar`.
 
 ```powershell
 .\gradlew.bat build --offline

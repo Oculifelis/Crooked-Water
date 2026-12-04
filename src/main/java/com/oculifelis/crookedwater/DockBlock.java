@@ -129,7 +129,9 @@ final class DockBlock extends BaseEntityBlock {
         }
         if (post.partner == null) return;
         if (!level.hasChunkAt(post.partner)) {
-            level.scheduleTick(pos, this, 20);
+            if (level.getGameTime() >= post.pulseUntil) power(level, pos, state, false);
+            long remaining = post.pulseUntil - level.getGameTime();
+            level.scheduleTick(pos, this, remaining > 0 ? (int) Math.min(20, remaining) : 20);
             return;
         }
         if (!level.getBlockState(post.partner).is(CrookedWater.SLIP_POST.get())) {
