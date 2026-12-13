@@ -104,7 +104,7 @@ abstract class RiverMob extends PathfinderMob {
         if (!(level instanceof ServerLevel server)) return false;
         boolean shore = dryGround(level, pos) && nearWater(level, pos) != null;
         boolean shallows = water(level, pos) && !water(level, pos.above());
-        if (!(shore || shallows && type != CrookedWater.KILNMOUTH.get())) return false;
+        if (!(shore || shallows && (CrookedWater.KILNMOUTH == null || type != CrookedWater.KILNMOUTH.get()))) return false;
         return server.getEntities(type, new AABB(pos).inflate(spacing, 4, spacing), entity -> true).isEmpty();
     }
 }

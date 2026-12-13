@@ -57,7 +57,7 @@ final class Punt extends RiverMob {
 
         if (wood != null && shell() < 0 && destination == null) {
             BlockPos post = BlockPos.findClosestMatch(blockPosition(), 4, 2,
-                p -> level().getBlockState(p).is(CrookedWater.SLIP_POST.get())).orElse(null);
+                p -> CrookedWater.isSlipPost(level().getBlockState(p))).orElse(null);
             if (post == null || landing(post) == null) return message(player, "offer_at_post");
             entityData.set(SHELL, wood.ordinal());
             held.consume(1, player);
@@ -179,7 +179,7 @@ final class Punt extends RiverMob {
     }
 
     private boolean missingPost(BlockPos pos) {
-        return pos != null && level().hasChunkAt(pos) && !level().getBlockState(pos).is(CrookedWater.SLIP_POST.get());
+        return pos != null && level().hasChunkAt(pos) && !CrookedWater.isSlipPost(level().getBlockState(pos));
     }
 
     private void clearRoute() {

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "crooked_water:group",
+      "group": "hemstitch"
+    }
+  ],
   "type": "minecraft:entity",
   "pools": []
 }

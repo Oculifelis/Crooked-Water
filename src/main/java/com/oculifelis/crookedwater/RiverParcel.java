@@ -14,13 +14,15 @@ final class RiverParcel extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack parcel = player.getItemInHand(hand);
         if (level.isClientSide) return InteractionResultHolder.success(parcel);
-        ItemStack vane = new ItemStack(CrookedWater.VANE_ITEM.get());
+        ItemStack vane = CrookedWater.stackOf(CrookedWater.VANE_ITEM);
         ItemStack nuggets = new ItemStack(Items.IRON_NUGGET, 3 + level.random.nextInt(5));
         parcel.consume(1, player);
         // The server empties the hand when the returned stack is empty, so the last parcel hands back the vane
         // itself instead of leaving it in the slot that is about to be cleared.
         ItemStack result = parcel;
-        if (parcel.isEmpty()) {
+        if (vane.isEmpty()) {
+            // slip posts and wake vanes are switched off, so the parcel holds only the nuggets
+        } else if (parcel.isEmpty()) {
             player.setItemInHand(hand, vane);
             result = vane;
         } else player.getInventory().placeItemBackInInventory(vane);

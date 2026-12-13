@@ -83,7 +83,7 @@ final class Kilnmouth extends RiverMob {
         }
         if (firing > 0 && --firing == 0) {
             if (campfire() != null) {
-                spawnAtLocation(CrookedWater.POT_ITEM.get());
+                if (CrookedWater.POT_ITEM != null) spawnAtLocation(CrookedWater.POT_ITEM.get());
                 particles(ParticleTypes.CAMPFIRE_COSY_SMOKE, position().add(0, 0.55, 0), 5);
             } else {
                 cups = Math.min(3, cups + 1);
@@ -114,7 +114,7 @@ final class Kilnmouth extends RiverMob {
                 cups--;
                 cupThief = player;
                 anger = 10;
-                player.getInventory().placeItemBackInInventory(new ItemStack(CrookedWater.SOFT_CUP.get()));
+                player.getInventory().placeItemBackInInventory(CrookedWater.stackOf(CrookedWater.SOFT_CUP));
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }

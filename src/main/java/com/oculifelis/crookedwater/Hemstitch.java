@@ -152,7 +152,7 @@ final class Hemstitch extends RiverMob {
         if (!level().isClientSide) {
             sheared = true;
             regrow = 600;
-            player.getInventory().placeItemBackInInventory(new ItemStack(CrookedWater.SILK.get()));
+            player.getInventory().placeItemBackInInventory(CrookedWater.stackOf(CrookedWater.SILK));
             held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
         }
         return InteractionResult.sidedSuccess(level().isClientSide);

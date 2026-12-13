@@ -1,0 +1,14 @@
+.gradle/
+build/
+run/
+run-*/
+out/
+*.log
+.idea/
+*.iml
+__pycache__/
+CLAUDE.md
+AGENTS.md
+DECISIONS.md
+HANDOFF*.md
+NOTES*.md

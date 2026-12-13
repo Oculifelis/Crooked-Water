@@ -15,7 +15,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.capabilities.*;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
@@ -31,52 +33,84 @@ public class CrookedWater {
     static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
     static final DeferredRegister<BlockEntityType<?>> TILES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
-    static final DeferredHolder<EntityType<?>, EntityType<Punt>> PUNT = entity("punt",
-        EntityType.Builder.<Punt>of(Punt::new, MobCategory.WATER_CREATURE).sized(0.98F, 0.96F).passengerAttachments(0.83F).clientTrackingRange(10));
-    static final DeferredHolder<EntityType<?>, EntityType<Hemstitch>> HEMSTITCH = entity("hemstitch",
-        EntityType.Builder.<Hemstitch>of(Hemstitch::new, MobCategory.WATER_AMBIENT).sized(1.2F, 0.50F).clientTrackingRange(10));
-    static final DeferredHolder<EntityType<?>, EntityType<Bobbin>> BOBBIN = entity("bobbin",
-        EntityType.Builder.<Bobbin>of(Bobbin::new, MobCategory.WATER_AMBIENT).sized(0.35F, 0.42F));
-    static final DeferredHolder<EntityType<?>, EntityType<Kilnmouth>> KILNMOUTH = entity("kilnmouth",
-        EntityType.Builder.<Kilnmouth>of(Kilnmouth::new, MobCategory.WATER_AMBIENT).sized(0.76F, 0.75F));
-    static final DeferredHolder<EntityType<?>, EntityType<Longwake>> LONGWAKE = entity("longwake",
-        EntityType.Builder.<Longwake>of(Longwake::new, MobCategory.WATER_CREATURE).sized(2.8F, 1.28F).clientTrackingRange(12));
+    static DeferredHolder<EntityType<?>, EntityType<Punt>> PUNT;
+    static DeferredHolder<EntityType<?>, EntityType<Hemstitch>> HEMSTITCH;
+    static DeferredHolder<EntityType<?>, EntityType<Bobbin>> BOBBIN;
+    static DeferredHolder<EntityType<?>, EntityType<Kilnmouth>> KILNMOUTH;
+    static DeferredHolder<EntityType<?>, EntityType<Longwake>> LONGWAKE;
+    static DeferredBlock<DockBlock> SLIP_POST;
+    static DeferredBlock<GulpPotBlock> GULP_POT;
+    static DeferredBlock<DockBlock> WAKE_VANE;
+    static DeferredHolder<BlockEntityType<?>, BlockEntityType<DockBlock.Post>> POST;
+    static DeferredHolder<BlockEntityType<?>, BlockEntityType<GulpPotBlock.Pot>> POT;
+    static DeferredItem<BlockItem> SLIP_ITEM;
+    static DeferredItem<BlockItem> POT_ITEM;
+    static DeferredItem<BlockItem> VANE_ITEM;
+    static DeferredItem<Item> SILK;
+    static DeferredItem<Item> SOFT_CUP;
+    static DeferredItem<Item> PARCEL;
+    private static final DeferredRegister<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.conditions.ICondition>> CONDITIONS =
+        DeferredRegister.create(NeoForgeRegistries.Keys.CONDITION_CODECS, ID);
 
-    static final DeferredBlock<DockBlock> SLIP_POST = BLOCKS.register("slip_post",
-        () -> new DockBlock(BlockBehaviour.Properties.of().strength(1.4F).noOcclusion()));
-    static final DeferredBlock<GulpPotBlock> GULP_POT = BLOCKS.register("gulp_pot",
-        () -> new GulpPotBlock(BlockBehaviour.Properties.of().strength(0.6F).noOcclusion()));
-    static final DeferredBlock<DockBlock> WAKE_VANE = BLOCKS.register("wake_vane",
-        () -> new DockBlock(BlockBehaviour.Properties.of().strength(1.0F).noOcclusion()));
-    static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DockBlock.Post>> POST =
-        TILES.register("dock", () -> BlockEntityType.Builder.of(DockBlock.Post::new, SLIP_POST.get(), WAKE_VANE.get()).build(null));
-    static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GulpPotBlock.Pot>> POT =
-        TILES.register("gulp_pot", () -> BlockEntityType.Builder.of(GulpPotBlock.Pot::new, GULP_POT.get()).build(null));
-
-    static final DeferredItem<BlockItem> SLIP_ITEM = ITEMS.registerSimpleBlockItem(SLIP_POST);
-    static final DeferredItem<BlockItem> POT_ITEM = ITEMS.registerSimpleBlockItem(GULP_POT);
-    static final DeferredItem<BlockItem> VANE_ITEM = ITEMS.registerSimpleBlockItem(WAKE_VANE);
-    static final DeferredItem<Item> SILK = ITEMS.registerSimpleItem("silk_span");
-    static final DeferredItem<Item> SOFT_CUP = ITEMS.registerSimpleItem("soft_cup");
-    static final DeferredItem<Item> PARCEL = ITEMS.register("waterlogged_parcel", RiverParcel::new);
-
-    public CrookedWater(IEventBus bus) {
+    public CrookedWater(IEventBus bus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.STARTUP, RiverConfig.SPEC);
+        CONDITIONS.register("group", () -> GroupCondition.CODEC);
+        if (RiverConfig.on("punt")) {
+            PUNT = entity("punt", EntityType.Builder.<Punt>of(Punt::new, MobCategory.WATER_CREATURE).sized(0.98F, 0.96F).passengerAttachments(0.83F).clientTrackingRange(10));
+            egg("punt", PUNT, 0x72523b, 0xdf8d81);
+        }
+        if (RiverConfig.on("hemstitch")) {
+            HEMSTITCH = entity("hemstitch", EntityType.Builder.<Hemstitch>of(Hemstitch::new, MobCategory.WATER_AMBIENT).sized(1.2F, 0.50F).clientTrackingRange(10));
+            egg("hemstitch", HEMSTITCH, 0x52613d, 0xeff3c3);
+        }
+        if (RiverConfig.on("bobbin")) {
+            BOBBIN = entity("bobbin", EntityType.Builder.<Bobbin>of(Bobbin::new, MobCategory.WATER_AMBIENT).sized(0.35F, 0.42F));
+            egg("bobbin", BOBBIN, 0xdb3328, 0xf8d7a9);
+            NeoForge.EVENT_BUS.addListener(Bobbin::onRodUse);
+        }
+        if (RiverConfig.on("kilnmouth")) {
+            KILNMOUTH = entity("kilnmouth", EntityType.Builder.<Kilnmouth>of(Kilnmouth::new, MobCategory.WATER_AMBIENT).sized(0.76F, 0.75F));
+            egg("kilnmouth", KILNMOUTH, 0xb96125, 0xebaa54);
+        }
+        if (RiverConfig.on("longwake")) {
+            LONGWAKE = entity("longwake", EntityType.Builder.<Longwake>of(Longwake::new, MobCategory.WATER_CREATURE).sized(2.8F, 1.28F).clientTrackingRange(12));
+            egg("longwake", LONGWAKE, 0x273741, 0xa7b3a6);
+            PARCEL = ITEMS.register("waterlogged_parcel", RiverParcel::new);
+            NeoForge.EVENT_BUS.addListener(Longwake::trackRain);
+        }
+        if (RiverConfig.on("docks")) {
+            SLIP_POST = BLOCKS.register("slip_post", () -> new DockBlock(BlockBehaviour.Properties.of().strength(1.4F).noOcclusion()));
+            WAKE_VANE = BLOCKS.register("wake_vane", () -> new DockBlock(BlockBehaviour.Properties.of().strength(1.0F).noOcclusion()));
+            POST = TILES.register("dock", () -> BlockEntityType.Builder.of(DockBlock.Post::new, SLIP_POST.get(), WAKE_VANE.get()).build(null));
+            SLIP_ITEM = ITEMS.registerSimpleBlockItem(SLIP_POST);
+            VANE_ITEM = ITEMS.registerSimpleBlockItem(WAKE_VANE);
+            SILK = ITEMS.registerSimpleItem("silk_span");
+        }
+        if (RiverConfig.on("gulp_pots")) {
+            GULP_POT = BLOCKS.register("gulp_pot", () -> new GulpPotBlock(BlockBehaviour.Properties.of().strength(0.6F).noOcclusion()));
+            POT = TILES.register("gulp_pot", () -> BlockEntityType.Builder.of(GulpPotBlock.Pot::new, GULP_POT.get()).build(null));
+            POT_ITEM = ITEMS.registerSimpleBlockItem(GULP_POT);
+            SOFT_CUP = ITEMS.registerSimpleItem("soft_cup");
+            NeoForge.EVENT_BUS.addListener(GulpPotBlock::allowFilterSample);
+        }
         ENTITIES.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         TILES.register(bus);
-        egg("punt", PUNT, 0x72523b, 0xdf8d81);
-        egg("hemstitch", HEMSTITCH, 0x52613d, 0xeff3c3);
-        egg("bobbin", BOBBIN, 0xdb3328, 0xf8d7a9);
-        egg("kilnmouth", KILNMOUTH, 0xb96125, 0xebaa54);
-        egg("longwake", LONGWAKE, 0x273741, 0xa7b3a6);
+        CONDITIONS.register(bus);
         bus.addListener(this::attributes);
         bus.addListener(this::placements);
         bus.addListener(this::creativeTab);
         bus.addListener(this::capabilities);
-        NeoForge.EVENT_BUS.addListener(Bobbin::onRodUse);
-        NeoForge.EVENT_BUS.addListener(GulpPotBlock::allowFilterSample);
-        NeoForge.EVENT_BUS.addListener(Longwake::trackRain);
+    }
+
+    static boolean isSlipPost(net.minecraft.world.level.block.state.BlockState state) {
+        return SLIP_POST != null && state.is(SLIP_POST.get());
+    }
+
+    /** One of the stack, or empty while that item's group is off. */
+    static ItemStack stackOf(DeferredItem<? extends Item> item) {
+        return item == null ? ItemStack.EMPTY : new ItemStack(item.get());
     }
 
     static ResourceLocation id(String path) {
@@ -97,26 +131,24 @@ public class CrookedWater {
                 .forEach(item -> event.accept(item.get()));
         }
         if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
-            event.accept(SLIP_ITEM);
-            event.accept(POT_ITEM);
-            event.accept(VANE_ITEM);
-            event.accept(SILK);
-            event.accept(SOFT_CUP);
-            event.accept(PARCEL);
+            for (DeferredItem<? extends Item> item : java.util.Arrays.asList(SLIP_ITEM, POT_ITEM, VANE_ITEM, SILK, SOFT_CUP, PARCEL)) {
+                if (item != null) event.accept(item);
+            }
         }
     }
 
     private void capabilities(RegisterCapabilitiesEvent event) {
+        if (POT == null) return;
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, POT.get(),
             (pot, side) -> new SidedInvWrapper(pot, side == null ? Direction.DOWN : side));
     }
 
     private void attributes(EntityAttributeCreationEvent event) {
-        event.put(PUNT.get(), riverAttributes(22).build());
-        event.put(HEMSTITCH.get(), riverAttributes(16).build());
-        event.put(BOBBIN.get(), riverAttributes(5).build());
-        event.put(KILNMOUTH.get(), riverAttributes(14).build());
-        event.put(LONGWAKE.get(), riverAttributes(44).add(Attributes.KNOCKBACK_RESISTANCE, 0.9).build());
+        if (PUNT != null) event.put(PUNT.get(), riverAttributes(22).build());
+        if (HEMSTITCH != null) event.put(HEMSTITCH.get(), riverAttributes(16).build());
+        if (BOBBIN != null) event.put(BOBBIN.get(), riverAttributes(5).build());
+        if (KILNMOUTH != null) event.put(KILNMOUTH.get(), riverAttributes(14).build());
+        if (LONGWAKE != null) event.put(LONGWAKE.get(), riverAttributes(44).add(Attributes.KNOCKBACK_RESISTANCE, 0.9).build());
     }
 
     private AttributeSupplier.Builder riverAttributes(int health) {
@@ -124,16 +156,16 @@ public class CrookedWater {
     }
 
     private void placements(RegisterSpawnPlacementsEvent event) {
-        event.register(PUNT.get(), SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        if (PUNT != null) event.register(PUNT.get(), SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
             (type, level, reason, pos, random) -> RiverMob.bankSpawn(type, level, pos, 30), RegisterSpawnPlacementsEvent.Operation.REPLACE);
-        event.register(HEMSTITCH.get(), SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        if (HEMSTITCH != null) event.register(HEMSTITCH.get(), SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
             (type, level, reason, pos, random) -> RiverMob.bankSpawn(type, level, pos, 24), RegisterSpawnPlacementsEvent.Operation.REPLACE);
-        event.register(KILNMOUTH.get(), SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        if (KILNMOUTH != null) event.register(KILNMOUTH.get(), SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
             (type, level, reason, pos, random) -> RiverMob.bankSpawn(type, level, pos, 20), RegisterSpawnPlacementsEvent.Operation.REPLACE);
-        event.register(BOBBIN.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        if (BOBBIN != null) event.register(BOBBIN.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
             (type, level, reason, pos, random) -> !level.getFluidState(pos.above()).is(FluidTags.WATER),
             RegisterSpawnPlacementsEvent.Operation.REPLACE);
-        event.register(LONGWAKE.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        if (LONGWAKE != null) event.register(LONGWAKE.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
             (type, level, reason, pos, random) -> Longwake.canVisit(level, pos), RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 

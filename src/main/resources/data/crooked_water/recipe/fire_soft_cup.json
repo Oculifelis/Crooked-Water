@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "crooked_water:group",
+      "group": "gulp_pots"
+    }
+  ],
   "type": "minecraft:campfire_cooking",
   "ingredient": {
     "item": "crooked_water:soft_cup"

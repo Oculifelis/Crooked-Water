@@ -1,9 +1,24 @@
 {
   "values": [
-    "crooked_water:punt",
-    "crooked_water:hemstitch",
-    "crooked_water:bobbin",
-    "crooked_water:kilnmouth",
-    "crooked_water:longwake"
+    {
+      "id": "crooked_water:punt",
+      "required": false
+    },
+    {
+      "id": "crooked_water:hemstitch",
+      "required": false
+    },
+    {
+      "id": "crooked_water:bobbin",
+      "required": false
+    },
+    {
+      "id": "crooked_water:kilnmouth",
+      "required": false
+    },
+    {
+      "id": "crooked_water:longwake",
+      "required": false
+    }
   ]
 }

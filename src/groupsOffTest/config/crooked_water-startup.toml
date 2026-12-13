@@ -1,0 +1,10 @@
+[creatures]
+punt = false
+hemstitch = false
+bobbin = false
+kilnmouth = false
+longwake = false
+
+[groups]
+docks = false
+gulp_pots = false

@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "crooked_water:group",
+      "group": "punt"
+    }
+  ],
   "type": "neoforge:add_spawns",
   "biomes": [
     "minecraft:river",

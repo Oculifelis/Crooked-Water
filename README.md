@@ -30,6 +30,10 @@ In a disposable Creative world with cheats enabled, place the demo over a clear 
 
 All five creatures have spawn eggs. For a separate Longwake encounter, summon one in open water with room to turn and use `/weather rain`.
 
+## Config
+
+The startup config `crooked_water-startup.toml` has an on/off switch for each creature (Punt, Hemstitch, Bobbin, Kilnmouth, Longwake) and for two block groups (docks, gulp pots). All are on by default. A group that is off registers nothing, including its spawn egg, blocks, items, recipes, loot and spawns. Changes apply after a restart.
+
 ## Building and testing
 
 Run Gradle with Java 21. The build produces `build/libs/crooked_water-1.21.1-1.1.1.jar`.

@@ -84,17 +84,18 @@ final class RiverClient {
 
     @SubscribeEvent
     static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(CrookedWater.PUNT.get(), ctx -> new RiverRenderer(ctx, Creature.PUNT, 0.55F));
-        event.registerEntityRenderer(CrookedWater.HEMSTITCH.get(), ctx -> new RiverRenderer(ctx, Creature.HEMSTITCH, 0.3F));
-        event.registerEntityRenderer(CrookedWater.BOBBIN.get(), ctx -> new RiverRenderer(ctx, Creature.BOBBIN, 0.12F));
-        event.registerEntityRenderer(CrookedWater.KILNMOUTH.get(), ctx -> new RiverRenderer(ctx, Creature.KILNMOUTH, 0.32F));
-        event.registerEntityRenderer(CrookedWater.LONGWAKE.get(), ctx -> new RiverRenderer(ctx, Creature.LONGWAKE, 0.95F));
-        event.registerBlockEntityRenderer(CrookedWater.POT.get(), PotDisplay::new);
-        event.registerBlockEntityRenderer(CrookedWater.POST.get(), DockSilk::new);
+        if (CrookedWater.PUNT != null) event.registerEntityRenderer(CrookedWater.PUNT.get(), ctx -> new RiverRenderer(ctx, Creature.PUNT, 0.55F));
+        if (CrookedWater.HEMSTITCH != null) event.registerEntityRenderer(CrookedWater.HEMSTITCH.get(), ctx -> new RiverRenderer(ctx, Creature.HEMSTITCH, 0.3F));
+        if (CrookedWater.BOBBIN != null) event.registerEntityRenderer(CrookedWater.BOBBIN.get(), ctx -> new RiverRenderer(ctx, Creature.BOBBIN, 0.12F));
+        if (CrookedWater.KILNMOUTH != null) event.registerEntityRenderer(CrookedWater.KILNMOUTH.get(), ctx -> new RiverRenderer(ctx, Creature.KILNMOUTH, 0.32F));
+        if (CrookedWater.LONGWAKE != null) event.registerEntityRenderer(CrookedWater.LONGWAKE.get(), ctx -> new RiverRenderer(ctx, Creature.LONGWAKE, 0.95F));
+        if (CrookedWater.POT != null) event.registerBlockEntityRenderer(CrookedWater.POT.get(), PotDisplay::new);
+        if (CrookedWater.POST != null) event.registerBlockEntityRenderer(CrookedWater.POST.get(), DockSilk::new);
     }
 
     @SubscribeEvent
     static void glazes(RegisterColorHandlersEvent.Block event) {
+        if (CrookedWater.GULP_POT == null) return;
         event.register((state, level, pos, index) -> {
             if (level != null && pos != null && level.getBlockEntity(pos) instanceof GulpPotBlock.Pot pot && pot.glaze >= 0) {
                 return DyeColor.byId(pot.glaze).getTextureDiffuseColor();
@@ -105,6 +106,7 @@ final class RiverClient {
 
     @SubscribeEvent
     static void itemGlaze(RegisterColorHandlersEvent.Item event) {
+        if (CrookedWater.POT_ITEM == null) return;
         event.register((stack, index) -> 0xffce784d, CrookedWater.POT_ITEM.get());
     }
 

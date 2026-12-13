@@ -18,6 +18,12 @@ neoForge {
             programArgument '--nogui'
             jvmArgument '-Djava.awt.headless=true'
         }
+        groupsOffTests {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/groups-off')
+            jvmArgument '-Djava.awt.headless=true'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'crooked_water'
+        }
         riverTests {
             type = 'gameTestServer'
             gameDirectory = project.file('run/river-tests')
@@ -32,6 +38,20 @@ if (providers.gradleProperty('riverTests').isPresent()) {
     sourceSets.main.resources.srcDir 'src/riverTest/resources'
     tasks.named('jar') {
         exclude '**/RiverGameTests*', '**/test_bend.nbt'
+    }
+}
+
+// Boot with every config group off (-PgroupsOffTest, task runGroupsOffTests).
+if (providers.gradleProperty('groupsOffTest').isPresent()) {
+    sourceSets.main.java.srcDir 'src/groupsOffTest/java'
+    tasks.named('jar') { exclude '**/GroupsOffTests*' }
+    tasks.matching { it.name == 'runGroupsOffTests' }.configureEach {
+        doFirst {
+            def config = project.file('run/groups-off/config')
+            config.mkdirs()
+            java.nio.file.Files.copy(project.file('src/groupsOffTest/config/crooked_water-startup.toml').toPath(),
+                new File(config, 'crooked_water-startup.toml').toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        }
     }
 }
 
